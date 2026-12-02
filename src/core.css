@@ -694,6 +694,11 @@
   flex: 1 1 16rem;
   margin: 0;
 }
+/* The group's own caption is a flex item too; without a full row it sits
+ * beside the panels instead of under them. */
+.carve .carve-figure-group > figcaption {
+  flex: 1 0 100%;
+}
 /* A titled figure opener is a plain div in 0.2, not a figure group. */
 .carve div.figure {
   margin-block-end: var(--carve-space-4);

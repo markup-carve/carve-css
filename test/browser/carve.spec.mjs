@@ -280,3 +280,24 @@ test('0.2 a checkbox outside a task item gets no task styling', async ({ page })
   await expect(page.locator('#raw')).not.toHaveCSS('appearance', 'none');
   await expect(page.locator('#raw')).toHaveCSS('float', 'none');
 });
+
+test('0.2 a figure group caption takes its own row under the panels', async ({ page }) => {
+  const html = '<figure class="carve-figure-group">' +
+    '<figure class="carve-figure-panel"><img alt="A" width="40" height="40"><figcaption>A</figcaption></figure>' +
+    '<figure class="carve-figure-panel"><img alt="B" width="40" height="40"><figcaption>B</figcaption></figure>' +
+    '<figcaption>The group caption</figcaption></figure>';
+  await styled(page, html);
+  const panel = await page.locator('.carve-figure-panel').first().boundingBox();
+  const caption = await page.locator('.carve-figure-group > figcaption').boundingBox();
+  expect(caption.y).toBeGreaterThanOrEqual(panel.y + panel.height);
+});
+
+test('0.2 tab panels stay inside the tabs box', async ({ page }) => {
+  const html = '<div class="tabs" role="group" aria-label="Tabs">' +
+    '<input type="radio" name="tabs-9" id="tabs-9-0" checked><label for="tabs-9-0">One</label>' +
+    '<div class="tab-panel" role="group" aria-label="One"><p>Body.</p></div></div>';
+  await styled(page, html);
+  const box = await page.locator('.carve .tabs').boundingBox();
+  const panel = await page.locator('.carve .tab-panel').boundingBox();
+  expect(panel.x + panel.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+});

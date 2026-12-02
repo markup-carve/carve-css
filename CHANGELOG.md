@@ -10,6 +10,7 @@ Notable changes to `@markup-carve/carve-css`.
 
 ### Carve 0.2 preview
 
+- Put a figure group's own caption on its own row under the panels, and keep tab panels inside the bordered tabs box.
 - Pin the 0.2 reference engine for coverage and render the 0.2 spec HTML cases and canonical fixtures.
 - Style the 0.2 task item, titled plain figure, and optional tab panel shapes. Add light and dark browser previews.
 - Update the guide for 0.2 source syntax and HTML hooks.
