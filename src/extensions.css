@@ -13,6 +13,8 @@
  * tab body visible and separated as a readable fallback. */
 .carve .tabs > .tab {
   flex: 1 0 100%;
+  /* 100% plus padding would overflow the bordered tabs box. */
+  box-sizing: border-box;
   padding: var(--carve-space-3);
   border-block-start: var(--carve-border-width) solid var(--carve-rule);
 }
@@ -46,6 +48,8 @@
 }
 .carve .tabs > .tab-panel {
   flex: 1 0 100%;
+  /* 100% plus padding would overflow the bordered tabs box. */
+  box-sizing: border-box;
   padding: var(--carve-space-3);
   border-block-start: var(--carve-border-width) solid var(--carve-rule);
 }
