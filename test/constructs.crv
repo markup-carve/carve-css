@@ -80,6 +80,21 @@ Body.
 - [>] a deferred task
 - [?] a maybe task
 
+An ordered task list:
+
+1. [x] write the draft
+2. [ ] review it
+
+A leaf extension line with no renderer:
+
+::youtube[dQw4w9WgXcQ]{title="A video" width=640}
+
+:::note
+A div whose name touches its colons.
+:::
+
+Revision metadata: {+added+}{author=ann datetime=2026-11-01} and {#a comment#}{author=bo}.
+
 A mixed bullet list:
 
 - a plain item
