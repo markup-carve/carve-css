@@ -80,16 +80,11 @@ Body.
 - [>] a deferred task
 - [?] a maybe task
 
-An ordered task list:
-
-1. [x] write the draft
-2. [ ] review it
-
 A leaf extension line with no renderer:
 
 ::youtube[dQw4w9WgXcQ]{title="A video" width=640}
 
-:::note
+:::sidebar
 A div whose name touches its colons.
 :::
 
