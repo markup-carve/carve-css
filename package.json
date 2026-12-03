@@ -45,7 +45,7 @@
     "test:browsers": "playwright test"
   },
   "devDependencies": {
-    "@markup-carve/carve": "github:markup-carve/carve-js#f920e3444d2c35a5570659c60be33b50912003d9",
+    "@markup-carve/carve": "github:markup-carve/carve-js#c09f4250a541ad80d8aff0028860c839b2504006",
     "@playwright/test": "1.63.0"
   }
 }
