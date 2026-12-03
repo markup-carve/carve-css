@@ -49,6 +49,8 @@ const unstyledData = new Set([
   'data-author', 'data-datetime',
   // C2-H-215/216 snippet uses and the C2-H-138 list marker are roundtrip carriers.
   'data-carve-snippet', 'data-marker',
+  // The carve.cite renderer tags each citation link with its key for tools.
+  'data-cite-key',
 ]);
 const knownKinds = new Set(JSON.parse(readFileSync(join(spec, 'data/div-names.json'), 'utf8')).names.map(row => row.name));
 const authorClass = (input, name) => {
