@@ -4,6 +4,8 @@ Notable changes to `@markup-carve/carve-css`.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 ### Breaking
 
 - The stylesheet targets the HTML that Carve 0.2 renders. Selectors for 0.1-only output and 0.1-only extension shapes are gone (#70, #71, #74, #75).
