@@ -1,11 +1,28 @@
 # carve-css
 
-CSS for HTML produced by Carve. The stylesheet follows the Carve 0.2 specification and reference renderer. The stylesheet is scoped to a `.carve` container.
+CSS for sites that display HTML rendered from Carve 0.2. Styles are scoped to a `.carve` container. See the [Carve documentation](https://markup-carve.github.io/carve/) for the language and renderer.
+
+## Install
+
+```sh
+npm install @markup-carve/carve-css
+```
+
+The package declares no Node.js engine requirement. Add the `.carve` class to the element containing rendered Carve HTML.
+
+## Usage
 
 ```css
 @import "@markup-carve/carve-css";
 ```
 
-Use `recipes.css`, `contrast.css`, and `print.css` as optional layers. See the [0.2 guide](docs/guide.md) for the current HTML hooks, source examples, checks, and browser previews.
+Import `recipes.css`, `contrast.css`, or `print.css` separately when needed.
 
-[License](LICENSE).
+## Documentation
+
+- [Carve documentation](https://markup-carve.github.io/carve/)
+- [CSS guide](docs/guide.md) for HTML hooks, source examples, checks, and browser previews
+
+## License
+
+[MIT](LICENSE).
