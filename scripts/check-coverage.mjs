@@ -49,6 +49,8 @@ const unstyledData = new Set([
   'data-author', 'data-datetime',
   // C2-H-215/216 snippet uses and the C2-H-138 list marker are roundtrip carriers.
   'data-carve-snippet', 'data-marker',
+  // The carve.cite renderer tags each citation link with its key for tools.
+  'data-cite-key',
 ]);
 const knownKinds = new Set(JSON.parse(readFileSync(join(spec, 'data/div-names.json'), 'utf8')).names.map(row => row.name));
 const authorClass = (input, name) => {
@@ -59,6 +61,8 @@ const authorClass = (input, name) => {
       if (match[1].replace(/^["']|["']$/g, '').split(/\s+/).includes(name)) return true;
     }
     if (!knownKinds.has(name) && new RegExp(`:{3,}\\s*${escape(name)}(?=[\\s\\[{]|$)`, 'm').test(source)) return true;
+    // C2-H-076, C2-H-218: an unclaimed extension renders as ext-NAME, a name the author chose.
+    if (name.startsWith('ext-') && new RegExp(`:${escape(name.slice(4))}\\[`).test(source)) return true;
   }
   if (input.tree && JSON.stringify(input.tree).includes(`"${name}"`)) {
     const visit = value => {

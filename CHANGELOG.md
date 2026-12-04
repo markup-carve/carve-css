@@ -8,8 +8,12 @@ Notable changes to `@markup-carve/carve-css`.
 
 ### Breaking
 
-- The stylesheet targets the HTML that Carve 0.2 renders. Selectors for 0.1-only output and 0.1-only extension shapes are gone (#70, #71, #74).
+- The stylesheet targets the HTML that Carve 0.2 renders. Selectors for 0.1-only output and 0.1-only extension shapes are gone (#70, #71, #74, #75).
 - Task styling keys on `li.task`. The `:has()` fallback that matched any bullet item with a leading checkbox is dropped, because 0.2 output always names its task items (#73).
+
+### Fixes
+
+- A figure group's own caption sits on its own row under the panels, and tab panels stay inside the bordered tabs box (#85).
 
 ### Improvements
 
@@ -19,6 +23,8 @@ Notable changes to `@markup-carve/carve-css`.
 - `hr.page-break` starts a new printed page and shows a dashed rule on screen (#81).
 - A heading shifted past level 6, which 0.2 renders as `div role="heading"`, gets the heading style (#81).
 - The guide covers 0.2 source syntax and HTML hooks (#70, #81).
+- Style code line options: a line-number gutter from `data-line`, highlighted lines with a marker, and a hanging indent for wrapped lines (markup-carve/carve#6791).
+- Style a host code block header and copy button: `.code-block`, `.code-body`, `.code-header`, `.code-title`, `.code-lang` and `.code-copy`.
 
 ## [0.1.10] - 2026-11-12
 
