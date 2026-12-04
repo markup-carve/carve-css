@@ -1,6 +1,6 @@
 # Carve 0.2 CSS guide
 
-This branch styles the HTML defined by the Carve 0.2 specification. Carve 0.2 is a freeze candidate and has not been released. The stylesheet is scoped to a `.carve` container.
+This stylesheet targets the HTML defined by the Carve 0.2 specification. It is scoped to a `.carve` container.
 
 ```html
 <article class="carve">
