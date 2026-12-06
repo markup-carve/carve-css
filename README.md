@@ -22,7 +22,3 @@ Import `recipes.css`, `contrast.css`, or `print.css` separately when needed.
 
 - [Carve documentation](https://markup-carve.github.io/carve/)
 - [CSS guide](docs/guide.md) for HTML hooks, source examples, checks, and browser previews
-
-## License
-
-[MIT](LICENSE).
