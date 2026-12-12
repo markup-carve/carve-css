@@ -80,10 +80,12 @@ const authorElement = (input, name) => typeof input.source === 'string' &&
 const authorData = (input, name) => typeof input.source === 'string' &&
   new RegExp(`${escape(name)}\\s*=`, 'i').test(input.source);
 
+const hasHostRenderer = row => Object.values(row.options?.renderers ?? {}).some(renderer =>
+  renderer !== null && typeof renderer === 'object' && Object.hasOwn(renderer, 'output'));
 const specCases = ['examples', 'clause-cases'].flatMap(kind => {
   const payload = JSON.parse(readFileSync(join(htmlSource, `${kind}.json`), 'utf8'));
   // Host code-block and extension renderers own their HTML and its styles.
-  return (payload.examples ?? payload.cases).filter(row => typeof row.expected?.html === 'string' && !row.options?.codeBlockRenderer && !row.options?.renderers)
+  return (payload.examples ?? payload.cases).filter(row => typeof row.expected?.html === 'string' && !row.options?.codeBlockRenderer && !hasHostRenderer(row))
     .map(row => ({ name: `${kind}/${row.id}`, source: row.input, tree: row.tree, html: row.expected.html }));
 });
 if (specCases.length < 850) throw new Error(`only ${specCases.length} HTML contract cases; expected at least 850`);
