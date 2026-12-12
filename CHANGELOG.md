@@ -4,6 +4,17 @@ Notable changes to `@markup-carve/carve-css`.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
+### Fixes
+
+- Checked stylesheet coverage against the Carve 0.2.1 HTML output classes.
+
+### Improvements
+
+- Update the stylesheet validation engine to Carve 0.2.1.
+
+
 ## [0.2.0] - 2026-12-04
 
 ### Breaking

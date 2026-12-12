@@ -1,6 +1,6 @@
 {
   "name": "@markup-carve/carve-css",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Stylesheet for the HTML the Carve markup language renders - admonitions, tab sets, code groups, callouts, figures, footnotes, glossary and index",
   "keywords": [
     "carve",
@@ -45,7 +45,7 @@
     "test:browsers": "playwright test"
   },
   "devDependencies": {
-    "@markup-carve/carve": "^0.2.0",
+    "@markup-carve/carve": "github:markup-carve/carve-js#d7437596d673431eec58b04f4b683557be3ce138",
     "@playwright/test": "1.63.0"
   }
 }

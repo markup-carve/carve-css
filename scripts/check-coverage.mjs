@@ -43,8 +43,9 @@ const unstyledRoles = new Set(['group', 'math', 'img', 'tablist', 'tab', 'tabpan
 const unstyledElements = new Set(['abbr', 'b', 'br', 'caption', 'col', 'colgroup', 'dfn', 'em', 'kbd', 'label', 'nav', 'rp', 'rt', 'ruby', 'samp', 'script', 'span', 'sub', 'sup', 'template', 'time', 'tfoot', 'u', 'var']);
 // Import and source-position carriers carry facts for tools, not appearance.
 const unstyledData = new Set([
-  'data-callout', 'data-carve-raw', 'data-carve-ref',
+  'data-callout', 'data-carve-raw', 'data-carve-ref', 'data-carve-ref-attrs',
   'data-carve-footnote-label', 'data-carve-source-level', 'data-source-line',
+  // Reference attributes roundtrip through this carrier without a visual role.
   // C2-H-210 revision metadata on insertions, deletions and comments.
   'data-author', 'data-datetime',
   // C2-H-215/216 snippet uses and the C2-H-138 list marker are roundtrip carriers.
@@ -81,8 +82,8 @@ const authorData = (input, name) => typeof input.source === 'string' &&
 
 const specCases = ['examples', 'clause-cases'].flatMap(kind => {
   const payload = JSON.parse(readFileSync(join(htmlSource, `${kind}.json`), 'utf8'));
-  // C2-H-206/207: a codeBlockRenderer case writes host HTML, which is the host's to style.
-  return (payload.examples ?? payload.cases).filter(row => typeof row.expected?.html === 'string' && !row.options?.codeBlockRenderer)
+  // Host code-block and extension renderers own their HTML and its styles.
+  return (payload.examples ?? payload.cases).filter(row => typeof row.expected?.html === 'string' && !row.options?.codeBlockRenderer && !row.options?.renderers)
     .map(row => ({ name: `${kind}/${row.id}`, source: row.input, tree: row.tree, html: row.expected.html }));
 });
 if (specCases.length < 850) throw new Error(`only ${specCases.length} HTML contract cases; expected at least 850`);
