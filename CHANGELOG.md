@@ -8,11 +8,12 @@ Notable changes to `@markup-carve/carve-css`.
 
 ### Fixes
 
-- Checked stylesheet coverage against the Carve 0.2.1 HTML output classes.
+- Checked stylesheet coverage against the Carve 0.2.1 HTML output classes; the new reference attribute carrier needs no visual rule (#92).
 
 ### Improvements
 
-- Update the stylesheet validation engine to Carve 0.2.1.
+- Update the stylesheet validation engine to Carve 0.2.1 (#92).
+- README badges and a shorter license section (#90, #91).
 
 
 ## [0.2.0] - 2026-12-04
