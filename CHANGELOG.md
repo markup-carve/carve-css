@@ -4,6 +4,12 @@ Notable changes to `@markup-carve/carve-css`.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-15
+
+### Improvements
+
+- This release is built on carve-js 0.2.2. The existing styles cover the HTML in the Carve 0.2.2 corpus without selector changes (#93).
+
 ## [0.2.1] - 2026-12-12
 
 ### Fixes
