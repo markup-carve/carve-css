@@ -11,7 +11,11 @@ const render = carve.render ?? carve.carveToHtml;
 if (typeof render !== 'function') throw new Error('pinned Carve engine has no HTML renderer');
 const spec = resolve(process.env.CARVE_SPEC ?? join(root, '.corpus/spec/0.2'));
 const htmlSource = join(spec, 'conformance');
-for (const path of [join(htmlSource, 'examples.json'), join(htmlSource, 'clause-cases.json')]) {
+// One clause case file per lead clause; specifications up to 0.2.3 hold one clause-cases.json.
+const clauseDirectory = join(htmlSource, 'clause-cases');
+const splitFiles = existsSync(clauseDirectory) ? readdirSync(clauseDirectory).filter(name => name.endsWith('.json')) : [];
+const clauseFiles = splitFiles.length ? splitFiles.map(name => join(clauseDirectory, name)) : [`${clauseDirectory}.json`];
+for (const path of [join(htmlSource, 'examples.json'), ...clauseFiles]) {
   if (!existsSync(path)) throw new Error(`missing Carve 0.2 input: ${path}`);
 }
 const styles = readdirSync(join(root, 'src')).filter(name => name.endsWith('.css') && name !== 'print.css')
@@ -82,10 +86,12 @@ const authorData = (input, name) => typeof input.source === 'string' &&
 
 const hasHostRenderer = row => Object.values(row.options?.renderers ?? {}).some(renderer =>
   renderer !== null && typeof renderer === 'object' && Object.hasOwn(renderer, 'output'));
-const specCases = ['examples', 'clause-cases'].flatMap(kind => {
-  const payload = JSON.parse(readFileSync(join(htmlSource, `${kind}.json`), 'utf8'));
+const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
+const clauseCases = clauseFiles.flatMap(path => readJson(path).cases).sort((a, b) => Number(a.id.slice(3)) - Number(b.id.slice(3)));
+const specRows = [['examples', readJson(join(htmlSource, 'examples.json')).examples], ['clause-cases', clauseCases]];
+const specCases = specRows.flatMap(([kind, rows]) => {
   // Host code-block and extension renderers own their HTML and its styles.
-  return (payload.examples ?? payload.cases).filter(row => typeof row.expected?.html === 'string' && !row.options?.codeBlockRenderer && !hasHostRenderer(row))
+  return rows.filter(row => typeof row.expected?.html === 'string' && !row.options?.codeBlockRenderer && !hasHostRenderer(row))
     .map(row => ({ name: `${kind}/${row.id}`, source: row.input, tree: row.tree, html: row.expected.html }));
 });
 if (specCases.length < 850) throw new Error(`only ${specCases.length} HTML contract cases; expected at least 850`);
