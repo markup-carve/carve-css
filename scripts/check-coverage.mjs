@@ -11,7 +11,12 @@ const render = carve.render ?? carve.carveToHtml;
 if (typeof render !== 'function') throw new Error('pinned Carve engine has no HTML renderer');
 const spec = resolve(process.env.CARVE_SPEC ?? join(root, '.corpus/spec/0.2'));
 const htmlSource = join(spec, 'conformance');
-for (const path of [join(htmlSource, 'examples.json'), join(htmlSource, 'clause-cases.json')]) {
+// One clause case file per lead clause; specifications up to 0.2.3 hold one clause-cases.json.
+const clauseDirectory = join(htmlSource, 'clause-cases');
+const clauseFiles = existsSync(clauseDirectory)
+  ? readdirSync(clauseDirectory).filter(name => name.endsWith('.json')).map(name => join(clauseDirectory, name))
+  : [`${clauseDirectory}.json`];
+for (const path of [join(htmlSource, 'examples.json'), ...clauseFiles]) {
   if (!existsSync(path)) throw new Error(`missing Carve 0.2 input: ${path}`);
 }
 const styles = readdirSync(join(root, 'src')).filter(name => name.endsWith('.css') && name !== 'print.css')
@@ -82,8 +87,9 @@ const authorData = (input, name) => typeof input.source === 'string' &&
 
 const hasHostRenderer = row => Object.values(row.options?.renderers ?? {}).some(renderer =>
   renderer !== null && typeof renderer === 'object' && Object.hasOwn(renderer, 'output'));
-const specCases = ['examples', 'clause-cases'].flatMap(kind => {
-  const payload = JSON.parse(readFileSync(join(htmlSource, `${kind}.json`), 'utf8'));
+const specFiles = [['examples', join(htmlSource, 'examples.json')], ...clauseFiles.map(path => ['clause-cases', path])];
+const specCases = specFiles.flatMap(([kind, path]) => {
+  const payload = JSON.parse(readFileSync(path, 'utf8'));
   // Host code-block and extension renderers own their HTML and its styles.
   return (payload.examples ?? payload.cases).filter(row => typeof row.expected?.html === 'string' && !row.options?.codeBlockRenderer && !hasHostRenderer(row))
     .map(row => ({ name: `${kind}/${row.id}`, source: row.input, tree: row.tree, html: row.expected.html }));
