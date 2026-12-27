@@ -28,6 +28,33 @@
   --carve-accent-width: 4px;
 }
 
+/* An unstamped root follows the system theme here as it does in tokens.css. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-carve-contrast="high"] {
+    --carve-surface: #14171b;
+    --carve-sunk: #1c2126;
+    --carve-raised: #1f252b;
+    --carve-ink: #ffffff;
+    --carve-ink-soft: #e7eaee;
+    --carve-ink-inverse: #14171b;
+    --carve-rule: #aab4be;
+    --carve-border: #ffffff;
+    --carve-accent: #8bd5f4;
+    --carve-accent-soft: #16252e;
+    --carve-accent-ink: #c5eafb;
+    --carve-info: #8bd5f4;
+    --carve-info-wash: #13232b;
+    --carve-success: #8cddb5;
+    --carve-success-wash: #12241b;
+    --carve-warn: #f0c36f;
+    --carve-warn-wash: #261d0d;
+    --carve-danger: #ff9f91;
+    --carve-danger-wash: #291411;
+    --carve-neutral: #c6d0da;
+    --carve-neutral-wash: #1d2227;
+  }
+}
+
 :root[data-theme="dark"][data-carve-contrast="high"] {
   --carve-surface: #14171b;
   --carve-sunk: #1c2126;
