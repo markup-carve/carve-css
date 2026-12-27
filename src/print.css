@@ -127,6 +127,10 @@
   flex: 1 0 100%;
   order: 1000;
 }
+.carve .tabs > button[role="tab"],
+.carve .code-group[role="tablist"] > button.code-group-label {
+  break-after: avoid;
+}
 .carve .tabs > button[role="tab"]:nth-of-type(1),
 .carve .code-group[role="tablist"] > button.code-group-label:nth-of-type(1) {
   order: 1;

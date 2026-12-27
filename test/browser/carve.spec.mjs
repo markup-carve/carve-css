@@ -138,6 +138,7 @@ test('printed ARIA tabs keep each title with its panel', async ({ page }) => {
     const texts = await page.locator('.carve .tabs').evaluate(node => [...node.children]
       .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
       .map(child => child.innerText.trim()));
+    await expect(page.locator('.carve .tabs > button').first()).toHaveCSS('break-after', 'avoid');
     expect(texts).toEqual(Array.from({ length: 12 }, (_, i) => [`T${i + 1}`, `Body ${i + 1}`]).flat());
   }
 });
