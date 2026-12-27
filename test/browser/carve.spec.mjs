@@ -77,6 +77,33 @@ test('0.2 optional tabs renderer selects the matching panel', async ({ page }) =
   await expect(panels.nth(1)).toBeVisible();
 });
 
+test('tabs six to twelve show only their own panel', async ({ page }) => {
+  const { render } = await import('@markup-carve/carve');
+  const { tabs, withExtensions } = await import('@markup-carve/carve/extensions');
+  const input = ':::: tabs\n' + Array.from({ length: 13 }, (_, i) =>
+    `::: tab "T${i + 1}"\nBody ${i + 1}\n:::\n`).join('') + '::::\n';
+  await styled(page, render(input, withExtensions(tabs())));
+  for (const number of [1, 5, 6, 7, 8, 9, 10, 11, 12]) {
+    await page.locator('.carve .tabs > label').nth(number - 1).click();
+    await expect(page.locator('.carve .tab-panel:visible')).toHaveText([`Body ${number}`]);
+  }
+  // Past the last positional rule every panel shows, so no content is lost.
+  await page.locator('.carve .tabs > label').nth(12).click();
+  await expect(page.locator('.carve .tab-panel:visible')).toHaveCount(13);
+});
+
+test('static tab panels and plain code groups stay inside their box', async ({ page }) => {
+  const { render } = await import('@markup-carve/carve');
+  const { tabs, withExtensions } = await import('@markup-carve/carve/extensions');
+  await styled(page, render(':::: tabs\n::: tab "One"\nBody.\n:::\n::::\n', { ...withExtensions(tabs()), mode: 'static' }) +
+    render('::: code-group\n```js\nfoo\n```\n:::\n'));
+  for (const selector of ['.tabs > .tabs-panel', '.code-group > pre']) {
+    const past = await page.locator(selector).evaluate(node =>
+      node.getBoundingClientRect().right - node.parentElement.getBoundingClientRect().right);
+    expect(past, selector).toBeLessThanOrEqual(0);
+  }
+});
+
 test('0.2 supplied-tree inline shapes have readable rules', async ({ page }) => {
   // C2-H-142 and C2-H-151 have no source spelling, only a tree rendering.
   await styled(page, '<p><span class="smallcaps">API</span><span class="equation-number">Eq 1</span></p>');
