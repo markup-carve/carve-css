@@ -209,6 +209,19 @@ test('a page-break thematic break forces a printed page break', async ({ page })
   await expect(hr).toHaveCSS('height', '0px');
 });
 
+test('explicit high contrast follows the system theme on an unstamped root', async ({ page }) => {
+  for (const [theme, colorScheme, surface] of [
+    ['', 'dark', 'rgb(20, 23, 27)'],
+    ['', 'light', 'rgb(255, 255, 255)'],
+    ['data-theme="light"', 'dark', 'rgb(255, 255, 255)'],
+    ['data-theme="dark"', 'light', 'rgb(20, 23, 27)'],
+  ]) {
+    await page.emulateMedia({ colorScheme });
+    await page.setContent(`<html ${theme} data-carve-contrast="high"><head><style>${css}</style></head><body><article class="carve"><p>Text</p></article></body></html>`);
+    await expect(page.locator('.carve')).toHaveCSS('background-color', surface);
+  }
+});
+
 test('0.2 color swatch renderer output retains its chip', async ({ page }) => {
   await styled(page, '<p><span class="swatch"><span class="swatch-chip" style="background-color:#aabbcc"></span><span class="swatch-val">#aabbcc</span></span></p>');
   await expect(page.locator('.swatch')).toHaveCSS('display', 'inline-flex');
