@@ -59,6 +59,22 @@ test('0.2 admonitions and task controls receive theme rules', async ({ page }) =
   }
 });
 
+test('explicit high contrast keeps its palette when the system asks for contrast too', async ({ page }) => {
+  const palette = async (theme, colorScheme, contrast) => {
+    await page.emulateMedia({ colorScheme, contrast });
+    await page.setContent(`<html ${theme} data-carve-contrast="high"><head><style>${css}</style></head><body><article class="carve">Text</article></body></html>`);
+    return page.evaluate(() => ['surface', 'ink', 'ink-soft', 'rule', 'border', 'border-width', 'accent-width']
+      .map(name => getComputedStyle(document.documentElement).getPropertyValue(`--carve-${name}`)));
+  };
+  for (const theme of ['', 'data-theme="light"', 'data-theme="dark"']) {
+    for (const colorScheme of ['light', 'dark']) {
+      const explicit = await palette(theme, colorScheme, 'no-preference');
+      expect(explicit, 'the preset is active').toContain('2px');
+      expect(await palette(theme, colorScheme, 'more'), `${theme} ${colorScheme}`).toEqual(explicit);
+    }
+  }
+});
+
 test('0.2 optional tabs renderer selects the matching panel', async ({ page }) => {
   // C2-X-043 to C2-X-048: this is the standard renderer's HTML shape.
   const html = '<div class="tabs" role="group" aria-label="Tabs">' +
@@ -75,6 +91,33 @@ test('0.2 optional tabs renderer selects the matching panel', async ({ page }) =
   await page.getByText('Use', { exact: true }).click();
   await expect(panels.nth(0)).toBeHidden();
   await expect(panels.nth(1)).toBeVisible();
+});
+
+test('tabs six to twelve show only their own panel', async ({ page }) => {
+  const { render } = await import('@markup-carve/carve');
+  const { tabs, withExtensions } = await import('@markup-carve/carve/extensions');
+  const input = ':::: tabs\n' + Array.from({ length: 13 }, (_, i) =>
+    `::: tab "T${i + 1}"\nBody ${i + 1}\n:::\n`).join('') + '::::\n';
+  await styled(page, render(input, withExtensions(tabs())));
+  for (const number of [1, 5, 6, 7, 8, 9, 10, 11, 12]) {
+    await page.locator('.carve .tabs > label').nth(number - 1).click();
+    await expect(page.locator('.carve .tab-panel:visible')).toHaveText([`Body ${number}`]);
+  }
+  // Past the last positional rule every panel shows, so no content is lost.
+  await page.locator('.carve .tabs > label').nth(12).click();
+  await expect(page.locator('.carve .tab-panel:visible')).toHaveCount(13);
+});
+
+test('static tab panels and plain code groups stay inside their box', async ({ page }) => {
+  const { render } = await import('@markup-carve/carve');
+  const { tabs, withExtensions } = await import('@markup-carve/carve/extensions');
+  await styled(page, render(':::: tabs\n::: tab "One"\nBody.\n:::\n::::\n', { ...withExtensions(tabs()), mode: 'static' }) +
+    render('::: code-group\n```js\nfoo\n```\n:::\n'));
+  for (const selector of ['.tabs > .tabs-panel', '.code-group > pre']) {
+    const past = await page.locator(selector).evaluate(node =>
+      node.getBoundingClientRect().right - node.parentElement.getBoundingClientRect().right);
+    expect(past, selector).toBeLessThanOrEqual(0);
+  }
 });
 
 test('0.2 supplied-tree inline shapes have readable rules', async ({ page }) => {
@@ -353,4 +396,29 @@ test('0.2 tab panels stay inside the tabs box', async ({ page }) => {
   const box = await page.locator('.carve .tabs').boundingBox();
   const panel = await page.locator('.carve .tab-panel').boundingBox();
   expect(panel.x + panel.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+});
+
+test('the steps recipe numbers from the start of the list', async ({ page }) => {
+  const { render } = await import('@markup-carve/carve');
+  const show = async (input, labels) => {
+    await styled(page, render(input));
+    const steps = page.locator('.carve .steps');
+    const drawn = await steps.screenshot();
+    await page.addStyleTag({ content: labels.map((label, i) =>
+      `.carve .steps > ol > li:nth-child(${i + 1})::before { content: "${label}" !important; }`).join('') });
+    return drawn.equals(await steps.screenshot());
+  };
+  expect(await show('::: steps\n4. Hello\n5. Done\n:::\n', [4, 5])).toBe(true);
+  expect(await show('::: steps\n4. Hello\n5. Done\n:::\n', [1, 2]), 'the comparison sees a wrong label').toBe(false);
+  expect(await show('::: steps\n1. Hello\n   1. Inner\n   2. Inner\n2. Done\n:::\n', [1, 2])).toBe(true);
+});
+
+test('columns with an explicit count collapse on a narrow screen', async ({ page }) => {
+  for (const [attributes, wide] of [['', '2'], [' data-columns="3"', '3'], [' data-columns="4"', '4']]) {
+    await styled(page, `<div class="columns"${attributes}><p>First paragraph.</p><p>Second paragraph.</p></div>`);
+    await page.setViewportSize({ width: 900, height: 700 });
+    await expect(page.locator('.carve .columns')).toHaveCSS('column-count', wide);
+    await page.setViewportSize({ width: 375, height: 700 });
+    await expect(page.locator('.carve .columns')).toHaveCSS('column-count', '1');
+  }
 });
