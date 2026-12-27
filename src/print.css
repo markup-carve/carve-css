@@ -13,6 +13,44 @@
   --carve-quote-ink: var(--carve-ink);
   --carve-quote-border: var(--carve-border);
 }
+/* A dark page prints on the white palette above, so its dark washes and light
+ * inks go back to the light values of tokens.css. Set on `.carve`, because the
+ * dark palettes sit on the root with a higher specificity; a light page keeps
+ * its own semantic colors. */
+:where(:root[data-theme="dark"]) .carve {
+  --carve-ink-inverse: #ffffff;
+  --carve-info: #14607f;
+  --carve-info-wash: #e8f1f5;
+  --carve-success: #1f6b45;
+  --carve-success-wash: #e8f2ec;
+  --carve-warn: #8a5a0b;
+  --carve-warn-wash: #f7efdf;
+  --carve-danger: #9c2c1c;
+  --carve-danger-wash: #f8eae7;
+  --carve-neutral: #4a5560;
+  --carve-neutral-wash: #eef0f2;
+  --carve-code-line-number: var(--carve-ink-soft);
+  --carve-code-line-highlight: color-mix(in srgb, var(--carve-warn) 16%, transparent);
+  --carve-code-line-marker: var(--carve-warn);
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) .carve {
+    --carve-ink-inverse: #ffffff;
+    --carve-info: #14607f;
+    --carve-info-wash: #e8f1f5;
+    --carve-success: #1f6b45;
+    --carve-success-wash: #e8f2ec;
+    --carve-warn: #8a5a0b;
+    --carve-warn-wash: #f7efdf;
+    --carve-danger: #9c2c1c;
+    --carve-danger-wash: #f8eae7;
+    --carve-neutral: #4a5560;
+    --carve-neutral-wash: #eef0f2;
+    --carve-code-line-number: var(--carve-ink-soft);
+    --carve-code-line-highlight: color-mix(in srgb, var(--carve-warn) 16%, transparent);
+    --carve-code-line-marker: var(--carve-warn);
+  }
+}
 .carve li.task > input[type="checkbox"]:checked {
   --carve-task-check-fill: #000000;
   --carve-task-check-icon: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' d='M3 7l3 3 7-7'/%3E%3C/svg%3E");
@@ -72,82 +110,124 @@
 }
 /* ARIA-mode panels name a preceding button through aria-labelledby instead.
  * Pair those controls and panels in source order on paper. */
+.carve .tabs > .tab-panel:not([aria-label])::before {
+  content: none;
+}
+.carve .tabs > button[role="tab"] {
+  border-block-end: 0;
+  color: var(--carve-ink);
+  font-weight: 600;
+  padding-inline: var(--carve-space-3);
+  text-align: start;
+}
+.carve .tabs > button[role="tab"],
+.carve .tabs > button[role="tab"] ~ .tab-panel,
 .carve .code-group[role="tablist"] > button.code-group-label,
 .carve .code-group[role="tablist"] > .code-group-panel {
   flex: 1 0 100%;
   order: 1000;
 }
+.carve .tabs > button[role="tab"]:nth-of-type(1),
 .carve .code-group[role="tablist"] > button.code-group-label:nth-of-type(1) {
   order: 1;
 }
+.carve .tabs > button[role="tab"] ~ .tab-panel:nth-of-type(1),
 .carve .code-group[role="tablist"] > .code-group-panel:nth-of-type(1) {
   order: 2;
 }
+.carve .tabs > button[role="tab"]:nth-of-type(2),
 .carve .code-group[role="tablist"] > button.code-group-label:nth-of-type(2) {
   order: 3;
 }
+.carve .tabs > button[role="tab"] ~ .tab-panel:nth-of-type(2),
 .carve .code-group[role="tablist"] > .code-group-panel:nth-of-type(2) {
   order: 4;
 }
+.carve .tabs > button[role="tab"]:nth-of-type(3),
 .carve .code-group[role="tablist"] > button.code-group-label:nth-of-type(3) {
   order: 5;
 }
+.carve .tabs > button[role="tab"] ~ .tab-panel:nth-of-type(3),
 .carve .code-group[role="tablist"] > .code-group-panel:nth-of-type(3) {
   order: 6;
 }
+.carve .tabs > button[role="tab"]:nth-of-type(4),
 .carve .code-group[role="tablist"] > button.code-group-label:nth-of-type(4) {
   order: 7;
 }
+.carve .tabs > button[role="tab"] ~ .tab-panel:nth-of-type(4),
 .carve .code-group[role="tablist"] > .code-group-panel:nth-of-type(4) {
   order: 8;
 }
+.carve .tabs > button[role="tab"]:nth-of-type(5),
 .carve .code-group[role="tablist"] > button.code-group-label:nth-of-type(5) {
   order: 9;
 }
+.carve .tabs > button[role="tab"] ~ .tab-panel:nth-of-type(5),
 .carve .code-group[role="tablist"] > .code-group-panel:nth-of-type(5) {
   order: 10;
 }
+.carve .tabs > button[role="tab"]:nth-of-type(6),
 .carve .code-group[role="tablist"] > button.code-group-label:nth-of-type(6) {
   order: 11;
 }
+.carve .tabs > button[role="tab"] ~ .tab-panel:nth-of-type(6),
 .carve .code-group[role="tablist"] > .code-group-panel:nth-of-type(6) {
   order: 12;
 }
+.carve .tabs > button[role="tab"]:nth-of-type(7),
 .carve .code-group[role="tablist"] > button.code-group-label:nth-of-type(7) {
   order: 13;
 }
+.carve .tabs > button[role="tab"] ~ .tab-panel:nth-of-type(7),
 .carve .code-group[role="tablist"] > .code-group-panel:nth-of-type(7) {
   order: 14;
 }
+.carve .tabs > button[role="tab"]:nth-of-type(8),
 .carve .code-group[role="tablist"] > button.code-group-label:nth-of-type(8) {
   order: 15;
 }
+.carve .tabs > button[role="tab"] ~ .tab-panel:nth-of-type(8),
 .carve .code-group[role="tablist"] > .code-group-panel:nth-of-type(8) {
   order: 16;
 }
+.carve .tabs > button[role="tab"]:nth-of-type(9),
 .carve .code-group[role="tablist"] > button.code-group-label:nth-of-type(9) {
   order: 17;
 }
+.carve .tabs > button[role="tab"] ~ .tab-panel:nth-of-type(9),
 .carve .code-group[role="tablist"] > .code-group-panel:nth-of-type(9) {
   order: 18;
 }
+.carve .tabs > button[role="tab"]:nth-of-type(10),
 .carve .code-group[role="tablist"] > button.code-group-label:nth-of-type(10) {
   order: 19;
 }
+.carve .tabs > button[role="tab"] ~ .tab-panel:nth-of-type(10),
 .carve .code-group[role="tablist"] > .code-group-panel:nth-of-type(10) {
   order: 20;
 }
+.carve .tabs > button[role="tab"]:nth-of-type(11),
 .carve .code-group[role="tablist"] > button.code-group-label:nth-of-type(11) {
   order: 21;
 }
+.carve .tabs > button[role="tab"] ~ .tab-panel:nth-of-type(11),
 .carve .code-group[role="tablist"] > .code-group-panel:nth-of-type(11) {
   order: 22;
 }
+.carve .tabs > button[role="tab"]:nth-of-type(12),
 .carve .code-group[role="tablist"] > button.code-group-label:nth-of-type(12) {
   order: 23;
 }
+.carve .tabs > button[role="tab"] ~ .tab-panel:nth-of-type(12),
 .carve .code-group[role="tablist"] > .code-group-panel:nth-of-type(12) {
   order: 24;
+}
+/* The height limit of the `.scroll` recipe is for screens. Repeated here for a
+ * print renderer that loads this layer without print media. */
+.carve :is(pre.scroll, figure.scroll > pre) {
+  max-block-size: none;
+  overflow: visible;
 }
 .carve .code-group-label {
   border-block-end: 0;

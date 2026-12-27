@@ -99,6 +99,58 @@ test('0.2 tab panels all print', async ({ page }) => {
   expect(names[1]).toContain('Two');
 });
 
+// A dark page prints on white paper, so its washes and inks must go light too.
+for (const [name, root, scheme] of [
+  ['data-theme', 'data-theme="dark"', 'light'],
+  ['high contrast', 'data-theme="dark" data-carve-contrast="high"', 'light'],
+  ['system', '', 'dark'],
+]) {
+  test(`a dark page prints like a light one (${name})`, async ({ page }) => {
+    const html = '<aside class="admonition danger"><p class="admonition-title">Stop</p><p>Do not enter.</p></aside>' +
+      '<table><tbody><tr class="fail"><td>Foo</td></tr></tbody></table><p><ins>new</ins> <b class="callout">1</b></p>' +
+      '<pre class="line-numbers"><code><span class="line" data-line="1">x</span></code></pre>';
+    const colors = async (attributes, colorScheme) => {
+      await page.emulateMedia({ media: 'print', colorScheme });
+      await page.setContent(`<html ${attributes}><head><style>${css}${printCss}</style></head><body><article class="carve">${html}</article></body></html>`);
+      return page.locator('.admonition, .admonition-title, tr, ins, .callout').evaluateAll(nodes => nodes.map(node => {
+        const style = getComputedStyle(node);
+        return [node.className || node.tagName, style.color, style.backgroundColor];
+      }));
+    };
+    const light = await colors('data-theme="light"', 'light');
+    expect(light).toHaveLength(5);
+    expect(await colors(root, scheme)).toEqual(light);
+    const number = await page.locator('.line').evaluate(node => getComputedStyle(node, '::before').color);
+    // Firefox reports a light scheme for print, where the number keeps the screen ink.
+    expect(['rgb(68, 68, 68)', 'rgb(90, 98, 109)']).toContain(number);
+  });
+}
+
+test('printed ARIA tabs keep each title with its panel', async ({ page }) => {
+  const { render } = await import('@markup-carve/carve');
+  const { tabs, withExtensions } = await import('@markup-carve/carve/extensions');
+  const input = ':::: tabs\n' + Array.from({ length: 12 }, (_, i) =>
+    `::: tab "T${i + 1}"\nBody ${i + 1}\n:::\n`).join('') + '::::\n';
+  // An authored role replaces the generated tablist role (C2-X-047).
+  for (const attributes of ['', '{role=group}\n']) {
+    await styled(page, render(attributes + input, withExtensions(tabs({ mode: 'aria' }))), 'light', true);
+    await page.emulateMedia({ media: 'print' });
+    const texts = await page.locator('.carve .tabs').evaluate(node => [...node.children]
+      .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+      .map(child => child.innerText.trim()));
+    expect(texts).toEqual(Array.from({ length: 12 }, (_, i) => [`T${i + 1}`, `Body ${i + 1}`]).flat());
+  }
+});
+
+test('the print layer lifts the listing height limit without print media', async ({ page }) => {
+  await page.setContent(`<style>${css}${printCss}</style><article class="carve"><pre class="scroll">${'a\n'.repeat(40)}</pre>` +
+    `<figure class="scroll"><pre>${'a\n'.repeat(40)}</pre><figcaption>Listing</figcaption></figure></article>`);
+  for (const pre of await page.locator('pre').all()) {
+    await expect(pre).toHaveCSS('max-height', 'none');
+    await expect(pre).toHaveCSS('overflow-y', 'visible');
+  }
+});
+
 // carve#6793: `{.page-break}` on `***` breaks the page in print and shows dashed on screen.
 test('a page-break thematic break forces a printed page break', async ({ page }) => {
   const input = 'Text of page one.\n\n{.page-break}\n***\n\nText of page two.\n';
