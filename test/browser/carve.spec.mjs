@@ -59,6 +59,20 @@ test('0.2 admonitions and task controls receive theme rules', async ({ page }) =
   }
 });
 
+test('explicit high contrast keeps its palette when the system asks for contrast too', async ({ page }) => {
+  for (const [theme, colorScheme, ink, border] of [
+    ['', 'dark', 'rgb(36, 36, 36)', '#000000'],
+    ['', 'light', 'rgb(36, 36, 36)', '#000000'],
+    ['data-theme="light"', 'dark', 'rgb(36, 36, 36)', '#000000'],
+    ['data-theme="dark"', 'light', 'rgb(231, 234, 238)', '#ffffff'],
+  ]) {
+    await page.emulateMedia({ colorScheme, contrast: 'more' });
+    await page.setContent(`<html ${theme} data-carve-contrast="high"><head><style>${css}</style></head><body><article class="carve"><section role="doc-endnotes">Note</section></article></body></html>`);
+    await expect(page.locator('[role="doc-endnotes"]')).toHaveCSS('color', ink);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--carve-border'))).toBe(border);
+  }
+});
+
 test('0.2 optional tabs renderer selects the matching panel', async ({ page }) => {
   // C2-X-043 to C2-X-048: this is the standard renderer's HTML shape.
   const html = '<div class="tabs" role="group" aria-label="Tabs">' +
