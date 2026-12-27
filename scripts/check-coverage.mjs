@@ -88,11 +88,14 @@ const hasHostRenderer = row => Object.values(row.options?.renderers ?? {}).some(
   renderer !== null && typeof renderer === 'object' && Object.hasOwn(renderer, 'output'));
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 const clauseCases = clauseFiles.flatMap(path => readJson(path).cases).sort((a, b) => Number(a.id.slice(3)) - Number(b.id.slice(3)));
+// An included file is authored source too: its class and extension names reach the page.
+const authoredSource = row => typeof row.input !== 'string' ? row.input :
+  [row.input, ...Object.values(row.files ?? {}).map(file => file.text ?? '')].join('\n');
 const specRows = [['examples', readJson(join(htmlSource, 'examples.json')).examples], ['clause-cases', clauseCases]];
 const specCases = specRows.flatMap(([kind, rows]) => {
   // Host code-block and extension renderers own their HTML and its styles.
   return rows.filter(row => typeof row.expected?.html === 'string' && !row.options?.codeBlockRenderer && !hasHostRenderer(row))
-    .map(row => ({ name: `${kind}/${row.id}`, source: row.input, tree: row.tree, html: row.expected.html }));
+    .map(row => ({ name: `${kind}/${row.id}`, source: authoredSource(row), tree: row.tree, html: row.expected.html }));
 });
 if (specCases.length < 850) throw new Error(`only ${specCases.length} HTML contract cases; expected at least 850`);
 const fixtures = [];
