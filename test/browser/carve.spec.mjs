@@ -344,3 +344,28 @@ test('0.2 tab panels stay inside the tabs box', async ({ page }) => {
   const panel = await page.locator('.carve .tab-panel').boundingBox();
   expect(panel.x + panel.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
 });
+
+test('the steps recipe numbers from the start of the list', async ({ page }) => {
+  const { render } = await import('@markup-carve/carve');
+  const show = async (input, labels) => {
+    await styled(page, render(input));
+    const steps = page.locator('.carve .steps');
+    const drawn = await steps.screenshot();
+    await page.addStyleTag({ content: labels.map((label, i) =>
+      `.carve .steps > ol > li:nth-child(${i + 1})::before { content: "${label}" !important; }`).join('') });
+    return drawn.equals(await steps.screenshot());
+  };
+  expect(await show('::: steps\n4. Hello\n5. Done\n:::\n', [4, 5])).toBe(true);
+  expect(await show('::: steps\n4. Hello\n5. Done\n:::\n', [1, 2]), 'the comparison sees a wrong label').toBe(false);
+  expect(await show('::: steps\n1. Hello\n   1. Inner\n   2. Inner\n2. Done\n:::\n', [1, 2])).toBe(true);
+});
+
+test('columns with an explicit count collapse on a narrow screen', async ({ page }) => {
+  for (const [attributes, wide] of [['', '2'], [' data-columns="3"', '3'], [' data-columns="4"', '4']]) {
+    await styled(page, `<div class="columns"${attributes}><p>First paragraph.</p><p>Second paragraph.</p></div>`);
+    await page.setViewportSize({ width: 900, height: 700 });
+    await expect(page.locator('.carve .columns')).toHaveCSS('column-count', wide);
+    await page.setViewportSize({ width: 375, height: 700 });
+    await expect(page.locator('.carve .columns')).toHaveCSS('column-count', '1');
+  }
+});
