@@ -59,6 +59,22 @@ test('0.2 admonitions and task controls receive theme rules', async ({ page }) =
   }
 });
 
+test('explicit high contrast keeps its palette when the system asks for contrast too', async ({ page }) => {
+  const palette = async (theme, colorScheme, contrast) => {
+    await page.emulateMedia({ colorScheme, contrast });
+    await page.setContent(`<html ${theme} data-carve-contrast="high"><head><style>${css}</style></head><body><article class="carve">Text</article></body></html>`);
+    return page.evaluate(() => ['surface', 'ink', 'ink-soft', 'rule', 'border', 'border-width', 'accent-width']
+      .map(name => getComputedStyle(document.documentElement).getPropertyValue(`--carve-${name}`)));
+  };
+  for (const theme of ['', 'data-theme="light"', 'data-theme="dark"']) {
+    for (const colorScheme of ['light', 'dark']) {
+      const explicit = await palette(theme, colorScheme, 'no-preference');
+      expect(explicit, 'the preset is active').toContain('2px');
+      expect(await palette(theme, colorScheme, 'more'), `${theme} ${colorScheme}`).toEqual(explicit);
+    }
+  }
+});
+
 test('0.2 optional tabs renderer selects the matching panel', async ({ page }) => {
   // C2-X-043 to C2-X-048: this is the standard renderer's HTML shape.
   const html = '<div class="tabs" role="group" aria-label="Tabs">' +
