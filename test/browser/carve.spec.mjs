@@ -68,8 +68,9 @@ test('explicit high contrast keeps its palette when the system asks for contrast
   };
   for (const theme of ['', 'data-theme="light"', 'data-theme="dark"']) {
     for (const colorScheme of ['light', 'dark']) {
-      expect(await palette(theme, colorScheme, 'more'), `${theme} ${colorScheme}`)
-        .toEqual(await palette(theme, colorScheme, 'no-preference'));
+      const explicit = await palette(theme, colorScheme, 'no-preference');
+      expect(explicit, 'the preset is active').toContain('2px');
+      expect(await palette(theme, colorScheme, 'more'), `${theme} ${colorScheme}`).toEqual(explicit);
     }
   }
 });
