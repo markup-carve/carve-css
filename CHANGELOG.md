@@ -4,6 +4,23 @@ Notable changes to `@markup-carve/carve-css`.
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-30
+
+### Fixes
+
+- Selecting the sixth to twelfth tab shows only its own panel instead of all panels, and static tab panels and code groups stay inside their box (#97).
+- A `::: steps` list that does not start at 1 shows its own numbers. An override that prints `counter(carve-step)` has to use `counter(list-item)` (#98).
+- `data-columns="3"` and `data-columns="4"` collapse to one column on a narrow screen (#98).
+- `data-carve-contrast="high"` keeps its whole palette when the system also asks for more contrast; before, a dark system got light text on a white page (#96).
+- `print.css` prints a dark page with the light semantic colors, puts each ARIA tab title above its panel, and prints long `.scroll` listings in full without print media (#100).
+- `print.css` prints the content of a closed `<details>` or spoiler; before, only the summary line was printed (#101).
+
+### Improvements
+
+- `data-carve-contrast="high"` without a `data-theme` follows a dark system theme. Set `data-theme="light"` to keep the light palette (#99).
+- The figure of a table chart (`.chart-figure`, from the `carve.tableChart` extension) keeps a gap between its caption and the chart (#101).
+- The styles are checked against carve-js 0.2.4 and cover the HTML of the Carve 0.2.4 corpus (#102).
+
 ## [0.2.2] - 2026-12-15
 
 ### Improvements
