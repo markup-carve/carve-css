@@ -244,6 +244,12 @@
 .carve :where(details).spoiler > :not(summary) {
   display: revert;
 }
+/* Paper cannot open a closed `<details>`. A rule of its own, because a browser
+ * without this pseudo-element drops the whole selector list. */
+.carve details::details-content {
+  block-size: auto;
+  content-visibility: visible;
+}
 .carve .spoiler {
   filter: none;
 }

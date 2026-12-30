@@ -435,3 +435,27 @@ test('columns with an explicit count collapse on a narrow screen', async ({ page
     await expect(page.locator('.carve .columns')).toHaveCSS('column-count', '1');
   }
 });
+
+test('a closed details prints its content', async ({ page }) => {
+  const closed = '<details class="spoiler"><summary class="spoiler-title">Ending</summary><p>Hidden body.</p></details>' +
+    '<details><summary>Data table</summary><p>Hidden body.</p></details>';
+  await styled(page, closed, 'light', true);
+  const shown = () => page.locator('.carve details > p').evaluateAll(all => all.map(p => p.checkVisibility()));
+  expect(await shown()).toEqual([false, false]);
+  await page.emulateMedia({ media: 'print' });
+  expect(await shown()).toEqual([true, true]);
+  const [first, second] = await page.locator('.carve details').all();
+  const box = await first.boundingBox();
+  const body = await first.locator('p').boundingBox();
+  expect(body.y + body.height).toBeLessThanOrEqual(box.y + box.height);
+  expect((await second.boundingBox()).y).toBeGreaterThanOrEqual(box.y + box.height);
+});
+
+test('the caption of a table chart keeps a gap to the chart below it', async ({ page }) => {
+  await styled(page, '<figure class="chart-figure"><figcaption>Sales</figcaption><div class="chart" role="img" aria-label="Sales"><svg width="90" height="30"></svg></div><table><tbody><tr><td>1</td></tr></tbody></table></figure>');
+  const caption = await page.locator('.chart-figure > figcaption').boundingBox();
+  const figure = await page.locator('.chart-figure').boundingBox();
+  const chart = await page.locator('.chart').boundingBox();
+  expect(caption.y).toBeCloseTo(figure.y, 0);
+  expect(chart.y - caption.y - caption.height).toBeGreaterThan(4);
+});

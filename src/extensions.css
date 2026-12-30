@@ -481,6 +481,10 @@
   max-width: 100%;
   height: auto;
 }
+/* The caption of a table chart stands above the chart, not below it. */
+.carve .chart-figure > figcaption {
+  margin-block: 0 var(--carve-space-2);
+}
 
 
 /* --- Wiki links ----------------------------------------------------------- */

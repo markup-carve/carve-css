@@ -44,7 +44,7 @@ const unstyledClasses = new Set([
   'ext-spoiler', 'ext-note', 'ext-n', 'ext-foo', 'ext-f', 'ext-kbd', 'ext-index',
 ]);
 const unstyledRoles = new Set(['group', 'math', 'img', 'tablist', 'tab', 'tabpanel', 'region']);
-const unstyledElements = new Set(['abbr', 'b', 'br', 'caption', 'col', 'colgroup', 'dfn', 'em', 'kbd', 'label', 'nav', 'rp', 'rt', 'ruby', 'samp', 'script', 'span', 'sub', 'sup', 'template', 'time', 'tfoot', 'u', 'var']);
+const unstyledElements = new Set(['abbr', 'b', 'br', 'caption', 'cite', 'col', 'colgroup', 'dfn', 'em', 'kbd', 'label', 'nav', 'q', 'rp', 'rt', 'ruby', 'samp', 'script', 'span', 'sub', 'sup', 'template', 'time', 'tfoot', 'u', 'var']);
 // Import and source-position carriers carry facts for tools, not appearance.
 const unstyledData = new Set([
   'data-callout', 'data-carve-raw', 'data-carve-ref', 'data-carve-ref-attrs',
@@ -56,6 +56,8 @@ const unstyledData = new Set([
   'data-carve-snippet', 'data-marker',
   // The carve.cite renderer tags each citation link with its key for tools.
   'data-cite-key',
+  // The carve.wikilinks renderer keeps the page name for tools; the class carries the style.
+  'data-wikilink',
 ]);
 const knownKinds = new Set(JSON.parse(readFileSync(join(spec, 'data/div-names.json'), 'utf8')).names.map(row => row.name));
 const authorClass = (input, name) => {
@@ -90,7 +92,8 @@ const hasHostRenderer = row => Object.values(row.options?.renderers ?? {}).some(
   renderer !== null && typeof renderer === 'object' && Object.hasOwn(renderer, 'output'));
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 const clauseCases = clauseFiles.flatMap(path => readJson(path).cases).sort((a, b) => Number(a.id.slice(3)) - Number(b.id.slice(3)));
-const specRows = [['examples', readJson(join(htmlSource, 'examples.json')).examples], ['clause-cases', clauseCases]];
+const extensionCases = readJson(join(htmlSource, 'extensions.json')).cases;
+const specRows = [['extensions', extensionCases], ['examples', readJson(join(htmlSource, 'examples.json')).examples], ['clause-cases', clauseCases]];
 const specCases = specRows.flatMap(([kind, rows]) => {
   // Host code-block and extension renderers own their HTML and its styles.
   return rows.filter(row => typeof row.expected?.html === 'string' && !row.options?.codeBlockRenderer && !hasHostRenderer(row))
