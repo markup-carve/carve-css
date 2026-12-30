@@ -19,6 +19,7 @@ Notable changes to `@markup-carve/carve-css`.
 
 - `data-carve-contrast="high"` without a `data-theme` follows a dark system theme. Set `data-theme="light"` to keep the light palette (#99).
 - The figure of a table chart (`.chart-figure`, from the `carve.tableChart` extension) keeps a gap between its caption and the chart (#101).
+- The styles are checked against carve-js 0.2.4 and cover the HTML of the Carve 0.2.4 corpus (#102).
 
 ## [0.2.2] - 2026-12-15
 

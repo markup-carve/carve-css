@@ -88,7 +88,7 @@ The light palette is the default. An unstamped root follows `prefers-color-schem
 The checks read the Carve specification from `.corpus`, which this repository does not contain. Check out the tag that `.github/workflows/ci.yml` uses, then install and run:
 
 ```sh
-git clone --depth 1 --branch 0.2.2 https://github.com/markup-carve/carve.git .corpus
+git clone --depth 1 --branch 0.2.4 https://github.com/markup-carve/carve.git .corpus
 npm install
 npm test
 ```
