@@ -92,7 +92,9 @@ const hasHostRenderer = row => Object.values(row.options?.renderers ?? {}).some(
   renderer !== null && typeof renderer === 'object' && Object.hasOwn(renderer, 'output'));
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 const clauseCases = clauseFiles.flatMap(path => readJson(path).cases).sort((a, b) => Number(a.id.slice(3)) - Number(b.id.slice(3)));
-const extensionCases = readJson(join(htmlSource, 'extensions.json')).cases;
+// Some extension cases state only the parts of the HTML they are about.
+const extensionCases = readJson(join(htmlSource, 'extensions.json')).cases.map(row => row.expected.htmlIncludes === undefined ? row :
+  { ...row, expected: { ...row.expected, html: [row.expected.html ?? '', row.expected.htmlIncludes].flat().join('\n') } });
 const specRows = [['extensions', extensionCases], ['examples', readJson(join(htmlSource, 'examples.json')).examples], ['clause-cases', clauseCases]];
 const specCases = specRows.flatMap(([kind, rows]) => {
   // Host code-block and extension renderers own their HTML and its styles.
