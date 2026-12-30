@@ -37,7 +37,7 @@ The core renderer puts an admonition on an `<aside>` with the classes `admonitio
 
 A list can mix task items and plain items, bullet and ordered. A `<ul>` or `<ol>` with at least one task item carries `class="task-list"`, and only the task items carry `class="task"`; the other items are plain `<li>` elements. The state stays on `data-task-state`, and the input remains a disabled checkbox. Every task rule keys on `li.task`. In a bullet list the box replaces the bullet and hangs in the bullet column, so task text and plain text start in the same column. In an ordered list every item keeps its number and the box follows it with the usual text gap. The rules also distinguish progress, blocked, dropped, deferred, and uncertain states.
 
-A captioned block uses `<figure>` and `<figcaption>`. A group uses `.carve-figure-group` with `.carve-figure-panel` children. A table caption stays inside the `<table>` as `<caption>`. Footnotes use `[role="doc-endnotes"]`, `[role="doc-noteref"]`, and `[role="doc-backlink"]`. Display and inline math use `.math`, with `.display` and `.inline` as modifiers.
+A captioned block uses `<figure>` and `<figcaption>`. A group uses `.carve-figure-group` with `.carve-figure-panel` children. A table caption stays inside the `<table>` as `<caption>`. The table chart extension puts the caption, the chart and its data table in a `<figure class="chart-figure">`. Footnotes use `[role="doc-endnotes"]`, `[role="doc-noteref"]`, and `[role="doc-backlink"]`. Display and inline math use `.math`, with `.display` and `.inline` as modifiers.
 
 Supplied 0.2 trees can also render `.smallcaps`, `<ruby>`, and `.equation-number`. These have no source spelling in a Carve document. The stylesheet gives small capitals and equation numbers a visible treatment; the browser supplies ruby layout.
 
@@ -81,7 +81,7 @@ Override custom properties on the root or on `.carve`:
 
 The light palette is the default. An unstamped root follows `prefers-color-scheme`. Set `data-theme="light"` or `data-theme="dark"` on the root for an explicit choice. The optional `contrast.css` also follows increased contrast and forced colors. Set `data-carve-contrast="high"` on the root to request its high contrast palette, which is light or dark by the same rules.
 
-`print.css` is not in the main import. Load it with `media="print"` or include it unconditionally in a dedicated print renderer. It uses print tokens for footnote size and link destinations, prints every tab panel, and writes each panel's accessible name next to its content. A thematic break with the class `page-break` (`{.page-break}` on the line above `***`) starts a new printed page and draws no rule; on screen it shows as a dashed rule.
+`print.css` is not in the main import. Load it with `media="print"` or include it unconditionally in a dedicated print renderer. It uses print tokens for footnote size and link destinations, prints every tab panel and the content of a closed `<details>`, and writes each panel's accessible name next to its content. A thematic break with the class `page-break` (`{.page-break}` on the line above `***`) starts a new printed page and draws no rule; on screen it shows as a dashed rule.
 
 ## Checks and previews
 
@@ -95,6 +95,6 @@ npm test
 
 To use a specification you already have, set `CARVE_SPEC` to its `spec/0.2` folder, for example `CARVE_SPEC=../carve/spec/0.2 npm test`.
 
-`npm test` compares selectors with the HTML in the 0.2 spec examples and clause cases, plus both local fixtures rendered in interactive and static mode. A new emitted class, role, element, or renderer-owned data attribute fails unless it has a rule or a named semantic exemption. It also refuses the obsolete 0.1 selector classes. `npm run test:browsers` checks the 0.2 behavior in Chromium, Firefox, and WebKit. The browser gate exercises the 0.2 output.
+`npm test` compares selectors with the HTML in the 0.2 spec examples, clause cases and extension cases, plus both local fixtures rendered in interactive and static mode. A new emitted class, role, element, or renderer-owned data attribute fails unless it has a rule or a named semantic exemption. It also refuses the obsolete 0.1 selector classes. `npm run test:browsers` checks the 0.2 behavior in Chromium, Firefox, and WebKit. The browser gate exercises the 0.2 output.
 
 The [light before](screenshots/constructs-01-light.png), [light after](screenshots/constructs-02-light.png), [dark before](screenshots/constructs-01-dark.png), and [dark after](screenshots/constructs-02-dark.png) images are headless renders of the constructs page at a 1280 pixel viewport.
