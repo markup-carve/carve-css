@@ -92,14 +92,14 @@ const hasHostRenderer = row => Object.values(row.options?.renderers ?? {}).some(
   renderer !== null && typeof renderer === 'object' && Object.hasOwn(renderer, 'output'));
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 const clauseCases = clauseFiles.flatMap(path => readJson(path).cases).sort((a, b) => Number(a.id.slice(3)) - Number(b.id.slice(3)));
-// Some extension cases state only the parts of the HTML they are about.
-const extensionCases = readJson(join(htmlSource, 'extensions.json')).cases.map(row => row.expected.htmlIncludes === undefined ? row :
-  { ...row, expected: { ...row.expected, html: [row.expected.html ?? '', row.expected.htmlIncludes].flat().join('\n') } });
-const specRows = [['extensions', extensionCases], ['examples', readJson(join(htmlSource, 'examples.json')).examples], ['clause-cases', clauseCases]];
+const specRows = [['extensions', readJson(join(htmlSource, 'extensions.json')).cases], ['examples', readJson(join(htmlSource, 'examples.json')).examples], ['clause-cases', clauseCases]];
+// Some cases state only the parts of the HTML they are about.
+const statedHtml = ({ html, htmlIncludes } = {}) =>
+  [html, htmlIncludes].flat().filter(part => typeof part === 'string').join('\n');
 const specCases = specRows.flatMap(([kind, rows]) => {
   // Host code-block and extension renderers own their HTML and its styles.
-  return rows.filter(row => typeof row.expected?.html === 'string' && !row.options?.codeBlockRenderer && !hasHostRenderer(row))
-    .map(row => ({ name: `${kind}/${row.id}`, source: row.input, included: Object.values(row.files ?? {}).map(file => file.text ?? ''), tree: row.tree, html: row.expected.html }));
+  return rows.filter(row => statedHtml(row.expected) !== '' && !row.options?.codeBlockRenderer && !hasHostRenderer(row))
+    .map(row => ({ name: `${kind}/${row.id}`, source: row.input, included: Object.values(row.files ?? {}).map(file => file.text ?? ''), tree: row.tree, html: statedHtml(row.expected) }));
 });
 if (specCases.length < 850) throw new Error(`only ${specCases.length} HTML contract cases; expected at least 850`);
 const fixtures = [];
