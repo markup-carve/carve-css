@@ -71,3 +71,25 @@ test('printed code groups keep a label with every panel', async ({ page }) => {
   await expect(aria.locator('.code-group-panel')).toHaveCount(2);
   await expect(aria.locator('.code-group-panel').nth(1)).toBeVisible();
 });
+
+test('only the permalink of a heading is hidden', async ({ page }) => {
+  const printCss = readFileSync(new URL('../../src/print.css', import.meta.url), 'utf8');
+  await page.setContent(`<style>${css}</style><style media="print">${printCss}</style><main class="carve">
+    <h2>Page <a class="permalink" href="#page">¶</a></h2>
+    <div role="heading" aria-level="7">Deep <span class="permalink-wrapper"><a class="permalink" href="#deep">¶</a></span></div>
+    <p><a class="permalink" href="report.crv">Permanent link</a></p>
+  </main>`);
+  const links = page.locator('.permalink');
+  const opacity = (at) => links.nth(at).evaluate((node) => {
+    for (const animation of node.getAnimations()) animation.finish();
+    return getComputedStyle(node).opacity;
+  });
+  expect([await opacity(0), await opacity(1), await opacity(2)]).toEqual(['0', '0', '1']);
+  await page.locator('[role="heading"]').hover();
+  expect(await opacity(1)).toBe('1');
+  await expect(links.nth(1)).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(links.nth(0)).toBeHidden();
+  await expect(links.nth(1)).toBeHidden();
+  await expect(links.nth(2)).toBeVisible();
+});
