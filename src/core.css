@@ -57,19 +57,20 @@
 
 /* The permalink anchor the heading-permalinks extension adds. Hidden until the
  * heading is hovered or the link itself is focused - keyboard users must be
- * able to reach it, so this is opacity rather than display:none. */
-.carve .permalink {
+ * able to reach it, so this is opacity rather than display:none. A link of the
+ * author with this class outside a heading stays visible. */
+.carve :where(h1, h2, h3, h4, h5, h6, [role="heading"]) .permalink {
   opacity: 0;
   margin-inline-start: var(--carve-space-2);
   text-decoration: none;
   transition: opacity 120ms ease-in-out;
 }
-.carve :is(h1, h2, h3, h4, h5, h6):hover .permalink,
-.carve .permalink:focus-visible {
+.carve :is(h1, h2, h3, h4, h5, h6, [role="heading"]):hover .permalink,
+.carve :where(h1, h2, h3, h4, h5, h6, [role="heading"]) .permalink:focus-visible {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .carve .permalink {
+  .carve :where(h1, h2, h3, h4, h5, h6, [role="heading"]) .permalink {
     transition: none;
   }
 }
